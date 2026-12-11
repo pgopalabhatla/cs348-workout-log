@@ -102,7 +102,4 @@ GitHub: https://github.com/pgopalabhatla/cs348-workout-log
 - **Tasks it assisted with:** proposing the schema, generating the Flask routes, SQLAlchemy models,
   Jinja templates, seed data and tests (Stage 2); suggesting and writing the indexes, transaction /
   rollback handling, the index benchmark script and the injection/rollback checks (Stage 3).
-- **How output was verified / modified:** *(fill in your own words before submitting — e.g. which
-  parts you read line by line, the `EXPLAIN QUERY PLAN` output you ran yourself, queries you ran by hand
-  in `sqlite3` to check the report numbers, official SQLite / SQLAlchemy docs you checked, and anything
-  you changed.)*
+- **How output was verified / modified:** I ran the app and hand-tested the create, edit, delete and report, and compared the numbers in the report to what I had entered to ensure proper add/subtract. I also ran the check scripts myself and examined the EXPLAIN QUERY PLAN output to confirm that the queries do indeed switch over to index searches. I also read the models and routes files so that I can explain and understand them, and reviewed the SQLite docs on indexes and the WAL mode.
