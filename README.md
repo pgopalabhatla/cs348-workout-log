@@ -95,7 +95,7 @@ No indexes were added for columns that are never filtered or joined on (title, n
   commit fails and neither the workout nor its first (valid) set is saved.
 
 ### Code
-GitHub: *(paste repository link here)*
+GitHub: https://github.com/pgopalabhatla/cs348-workout-log
 
 ## AI Usage
 - **Tools:** Claude (Anthropic) via chat and Claude Code.
