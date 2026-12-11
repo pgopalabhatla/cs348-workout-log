@@ -1,0 +1,8 @@
+runtime: python312
+entrypoint: gunicorn -b :$PORT -w 1 --threads 4 app:app
+instance_class: F1
+automatic_scaling:
+  max_instances: 1      # SQLite lives on this instance's disk, so keep exactly one instance
+env_variables:
+  DATABASE_URL: "sqlite:////tmp/workout.db"
+  SEED_DEMO: "1"

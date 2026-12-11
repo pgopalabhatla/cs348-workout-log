@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+instance/
+*.db
+*.db-*
+server.log
+.git/
+.gitignore
+test.db*

@@ -40,6 +40,9 @@ with app.app_context():
         for index in table.indexes:
             index.create(bind=db.engine, checkfirst=True)
     seed_lookups()
+    if os.environ.get("SEED_DEMO") == "1":   # used on the cloud deployment
+        from seed import seed_demo
+        seed_demo()
 
 
 # ---------------------------------------------------------------- helpers
