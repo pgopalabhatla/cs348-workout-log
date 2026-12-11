@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if workout else 'New' }} workout{% endblock %}
+{% block content %}
+{# Existing sets: from the submitted form if validation failed, else from the DB. #}
+{% set existing = [] %}
+{% if form %}
+  {% for e, r, w in zip_sets(form) %}{% set _ = existing.append({'ex': e, 'reps': r, 'wt': w}) %}{% endfor %}
+{% elif workout %}
+  {% for s in workout.sets %}{% set _ = existing.append({'ex': s.exercise_id|string, 'reps': s.reps, 'wt': s.weight_lbs}) %}{% endfor %}
+{% endif %}
+{% macro exercise_options(selected) %}
+  <option value="">Choose exercise…</option>
+  {% set ns = namespace(group=None) %}
+  {% for ex, group in choices %}
+    {% if group != ns.group %}{% if ns.group is not none %}</optgroup>{% endif %}<optgroup label="{{ group }}">{% set ns.group = group %}{% endif %}
+    <option value="{{ ex.id }}" {{ 'selected' if selected|string == ex.id|string }}>{{ ex.name }}</option>
+  {% endfor %}
+  {% if ns.group is not none %}</optgroup>{% endif %}
+{% endmacro %}
+
+<form method="post" class="card">
+  <h1>{{ 'Edit workout' if workout else 'New workout' }}</h1>
+  <div class="grid" style="margin-bottom:12px">
+    <div><label>Date</label>
+      <input type="date" name="workout_date" required
+             value="{{ (form.workout_date if form else (workout.workout_date.isoformat() if workout else today)) }}"></div>
+    <div><label>Title</label>
+      <input name="title" maxlength="100" required placeholder="Push Day"
+             value="{{ form.title if form else (workout.title if workout else '') }}"></div>
+    <div><label>Duration (min)</label>
+      <input type="number" name="duration_min" min="1" required
+             value="{{ form.duration_min if form else (workout.duration_min if workout else '') }}"></div>
+  </div>
+  <div style="margin-bottom:16px"><label>Notes (optional)</label>
+    <input name="notes" maxlength="300" value="{{ form.notes if form else (workout.notes or '' if workout else '') }}"></div>
+
+  <h2>Sets</h2>
+  <div id="sets">
+    {% for s in existing %}
+    <div class="setrow">
+      <div><label>Exercise</label><select name="set_exercise">{{ exercise_options(s.ex) }}</select></div>
+      <div><label>Reps</label><input type="number" name="set_reps" min="1" value="{{ s.reps }}"></div>
+      <div><label>Weight (lbs)</label><input type="number" name="set_weight" min="0" step="0.5" value="{{ s.wt }}"></div>
+      <button type="button" class="btn danger small" onclick="this.parentElement.remove()">✕</button>
+    </div>
+    {% endfor %}
+  </div>
+  <button type="button" class="btn secondary small" onclick="addSet()">+ Add set</button>
+
+  <template id="set-template">
+    <div class="setrow">
+      <div><label>Exercise</label><select name="set_exercise">{{ exercise_options('') }}</select></div>
+      <div><label>Reps</label><input type="number" name="set_reps" min="1"></div>
+      <div><label>Weight (lbs)</label><input type="number" name="set_weight" min="0" step="0.5"></div>
+      <button type="button" class="btn danger small" onclick="this.parentElement.remove()">✕</button>
+    </div>
+  </template>
+
+  <div style="margin-top:20px;display:flex;gap:8px">
+    <button class="btn" type="submit">{{ 'Save changes' if workout else 'Create workout' }}</button>
+    <a class="btn secondary" href="{{ url_for('workouts') }}">Cancel</a>
+  </div>
+</form>
+<script>
+  function addSet() {
+    document.getElementById('sets').appendChild(
+      document.getElementById('set-template').content.cloneNode(true));
+  }
+  if (!document.querySelector('#sets .setrow')) addSet();
+</script>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Report{% endblock %}
+{% block content %}
+<form method="get" class="card">
+  <h1>Workout report</h1>
+  <div class="grid">
+    <div><label>From date</label><input type="date" name="start" value="{{ f.start }}"></div>
+    <div><label>To date</label><input type="date" name="end" value="{{ f.end }}"></div>
+    <div><label>Muscle group</label>
+      <select name="muscle_group_id">
+        <option value="">All</option>
+        {% for mg in muscle_groups %}
+          <option value="{{ mg.id }}" {{ 'selected' if f.muscle_group_id == mg.id }}>{{ mg.name }}</option>
+        {% endfor %}
+      </select></div>
+    <div><label>Exercise</label>
+      <select name="exercise_id">
+        <option value="">All</option>
+        {% set ns = namespace(group=None) %}
+        {% for ex, group in choices %}
+          {% if group != ns.group %}{% if ns.group is not none %}</optgroup>{% endif %}<optgroup label="{{ group }}">{% set ns.group = group %}{% endif %}
+          <option value="{{ ex.id }}" {{ 'selected' if f.exercise_id == ex.id }}>{{ ex.name }}</option>
+        {% endfor %}
+        {% if ns.group is not none %}</optgroup>{% endif %}
+      </select></div>
+    <div><label>Min weight (lbs)</label><input type="number" name="min_weight" min="0" step="0.5" value="{{ f.min_weight }}"></div>
+  </div>
+  <div style="margin-top:14px;display:flex;gap:8px">
+    <button class="btn" type="submit">Run report</button>
+    <a class="btn secondary" href="{{ url_for('report') }}">Clear filters</a>
+  </div>
+</form>
+
+<div class="card">
+  <h2>Summary</h2>
+  <div class="stats">
+    <div class="stat"><b>{{ stats.n_workouts }}</b><span>Workouts</span></div>
+    <div class="stat"><b>{{ stats.n_sets }}</b><span>Sets</span></div>
+    <div class="stat"><b>{{ '{:,.0f}'.format(stats.volume) }}</b><span>Total volume (lbs)</span></div>
+    <div class="stat"><b>{{ '%.1f'|format(stats.avg_sets) if stats.avg_sets is not none else '—' }}</b><span>Avg sets / workout</span></div>
+    <div class="stat"><b>{{ '%.0f'|format(stats.avg_duration) if stats.avg_duration is not none else '—' }}</b><span>Avg duration (min)</span></div>
+    <div class="stat"><b>{{ '%g'|format(stats.max_weight) if stats.max_weight is not none else '—' }}</b><span>Heaviest set (lbs)</span></div>
+  </div>
+</div>
+
+{% if by_exercise %}
+<div class="card">
+  <h2>By exercise</h2>
+  <table>
+    <thead><tr><th>Exercise</th><th>Muscle group</th><th class="num">Sets</th><th class="num">Volume (lbs)</th><th class="num">Heaviest (lbs)</th></tr></thead>
+    <tbody>
+    {% for r in by_exercise %}
+      <tr><td>{{ r.exercise }}</td><td>{{ r.muscle_group }}</td><td class="num">{{ r.n_sets }}</td>
+          <td class="num">{{ '{:,.0f}'.format(r.volume) }}</td><td class="num">{{ '%g'|format(r.max_weight) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Matching sets</h2>
+  {% if detail %}
+  <table>
+    <thead><tr><th>Date</th><th>Workout</th><th>Exercise</th><th>Muscle group</th><th class="num">Reps</th><th class="num">Weight (lbs)</th></tr></thead>
+    <tbody>
+    {% for r in detail %}
+      <tr><td>{{ r.workout_date }}</td><td>{{ r.title }}</td><td>{{ r.exercise }}</td><td>{{ r.muscle_group }}</td>
+          <td class="num">{{ r.reps }}</td><td class="num">{{ '%g'|format(r.weight_lbs) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="empty">No sets match these filters.</p>
+  {% endif %}
+</div>
+{% endblock %}
