@@ -94,6 +94,9 @@ No indexes were added for columns that are never filtered or joined on (title, n
 - **Proof:** `python stage3_checks.py` tries to save a workout whose second set breaks a foreign key; the
   commit fails and neither the workout nor its first (valid) set is saved.
 
+### Live deployment (Google App Engine)
+https://cs348project-517500.uc.r.appspot.com  (Python 3.12 runtime, gunicorn, single instance, SQLite on the instance disk; demo data is re-seeded on start-up, so data added on the live site resets when the instance restarts.)
+
 ### Code
 GitHub: https://github.com/pgopalabhatla/cs348-workout-log
 
